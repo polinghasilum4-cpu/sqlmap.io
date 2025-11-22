@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLMap Web Interface - GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .config-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .results-panel {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            font-size: 12px;
+        }
+
+        .scan-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .option-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .option-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .status-ready { background: #28a745; }
+        .status-scanning { background: #ffc107; animation: pulse 1s infinite; }
+        .status-error { background: #dc3545; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .scan-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 SQLMap Web Interface</h1>
+            <p>Automated SQL Injection Detection Tool - GitHub Pages Compatible</p>
+        </div>
+
+        <div class="main-content">
+            <div class="config-panel">
+                <h2>Configuration</h2>
+                
+                <div class="form-group">
+                    <label for="targetUrl">Target URL:</label>
+                    <input type="url" id="targetUrl" placeholder="https://example.com/page.php?id=1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Scan Type:</label>
+                    <div class="scan-options">
+                        <div class="option-card" data-type="quick">
+                            <strong>Quick Scan</strong>
+                            <p>Basic vulnerability detection</p>
+                        </div>
+                        <div class="option-card" data-type="deep">
+                            <strong>Deep Scan</strong>
+                            <p>Comprehensive analysis</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="parameters">Parameters to Test:</label>
+                    <input type="text" id="parameters" placeholder="id, page, user (comma separated)" value="id">
+                </div>
+
+                <div class="form-group">
+                    <label for="techniques">Injection Techniques:</label>
+                    <select id="techniques" multiple>
+                        <option value="B" selected>Boolean-based blind</option>
+                        <option value="E" selected>Error-based</option>
+                        <option value="U" selected>Union query-based</option>
+                        <option value="S" selected>Stacked queries</option>
+                        <option value="T" selected>Time-based blind</option>
+                    </select>
+                    <small>Hold Ctrl to select multiple</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="level">Scan Level (1-5):</label>
+                    <input type="range" id="level" min="1" max="5" value="3">
+                    <span id="levelValue">Level 3</span>
+                </div>
+
+                <button class="btn" id="startScan">🚀 Start SQL Injection Scan</button>
+            </div>
+
+            <div class="results-panel">
+                <h2>
+                    <span class="status-indicator status-ready" id="statusIndicator"></span>
+                    Scan Results
+                </h2>
+                
+                <div class="results" id="results">
+SQLMap Web Interface Ready
+Enter target URL and click Start Scan to begin.
+
+Features:
+• Boolean-based blind SQL injection
+• Error-based SQL injection  
+• Union query-based SQL injection
+• Stacked queries SQL injection
+• Time-based blind SQL injection
+
+This is a simulation for educational purposes.
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <button class="btn" id="clearResults" style="background: #6c757d;">Clear Results</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>⚠️ For Educational and Authorized Testing Only | Compatible with GitHub Pages</p>
+        </div>
+    </div>
+
+    <script>
+        class SQLMapWebInterface {
+            constructor() {
+                this.isScanning = false;
+                this.currentScanType = 'quick';
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // Scan type selection
+                document.querySelectorAll('.option-card').forEach(card => {
+                    card.addEventListener('click', () => {
+                        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('active'));
+                        card.classList.add('active');
+                        this.currentScanType = card.dataset.type;
+                    });
+                });
+
+                // Set default
+                document.querySelector('.option-card[data-type="quick"]').classList.add('active');
+
+                // Level slider
+                document.getElementById('level').addEventListener('input', (e) => {
+                    document.getElementById('levelValue').textContent = `Level ${e.target.value}`;
+                });
+
+                // Start scan button
+                document.getElementById('startScan').addEventListener('click', () => this.startScan());
+
+                // Clear results button
+                document.getElementById('clearResults').addEventListener('click', () => {
+                    document.getElementById('results').textContent = 'Results cleared.';
+                });
+            }
+
+            log(message) {
+                const results = document.getElementById('results');
+                results.textContent += `\n${message}`;
+                results.scrollTop = results.scrollHeight;
+            }
+
+            async startScan() {
+                const targetUrl = document.getElementById('targetUrl').value;
+                
+                if (!targetUrl) {
+                    alert('Please enter a target URL');
+                    return;
+                }
+
+                this.isScanning = true;
+                this.updateStatus('scanning');
+                document.getElementById('startScan').disabled = true;
+                document.getElementById('startScan').textContent = '🔄 Scanning...';
+
+                this.log(`\n=== Starting SQL Injection Scan ===`);
+                this.log(`Target: ${targetUrl}`);
+                this.log(`Scan Type: ${this.currentScanType}`);
+                this.log(`Time: ${new Date().toLocaleString()}`);
+                this.log(''.padEnd(50, '-'));
+
+                // Simulate SQLMap scanning process
+                await this.simulateSQLMapScan(targetUrl);
+
+                this.isScanning = false;
+                this.updateStatus('ready');
+                document.getElementById('startScan').disabled = false;
+                document.getElementById('startScan').textContent = '🚀 Start SQL Injection Scan';
+            }
+
+            async simulateSQLMapScan(targetUrl) {
+                const steps = [
+                    { delay: 1000, message: '[INFO] Testing connection to target URL' },
+                    { delay: 1500, message: '[INFO] Connection established' },
+                    { delay: 1000, message: '[INFO] Testing if target is dynamic' },
+                    { delay: 1200, message: '[INFO] Target appears to be dynamic' },
+                    { delay: 2000, message: '[INFO] Testing parameter: id' },
+                    { delay: 1500, message: '[INFO] Testing for SQL injection on parameter: id' },
+                    { delay: 1800, message: '[INFO] Testing boolean-based blind SQL injection' },
+                    { delay: 1600, message: '[INFO] Testing error-based SQL injection' },
+                    { delay: 1400, message: '[INFO] Testing UNION query SQL injection' },
+                    { delay: 2200, message: '[SUCCESS] Parameter: id appears to be vulnerable to boolean-based blind SQL injection' },
+                    { delay: 1000, message: '[INFO] Testing for database type' },
+                    { delay: 1500, message: '[INFO] Back-end DBMS: MySQL' },
+                    { delay: 1200, message: '[INFO] Fetching database names' },
+                    { delay: 1800, message: '[INFO] Retrieved: information_schema' },
+                    { delay: 1600, message: '[INFO] Retrieved: mysql' },
+                    { delay: 1400, message: '[INFO] Retrieved: testdb' },
+                    { delay: 2000, message: '[INFO] Fetching tables for database: testdb' },
+                    { delay: 1500, message: '[INFO] Retrieved: users' },
+                    { delay: 1200, message: '[INFO] Retrieved: products' },
+                    { delay: 1800, message: '[INFO] Fetching columns for table: users' },
+                    { delay: 1600, message: '[INFO] Retrieved: id, username, password, email' },
+                    { delay: 3000, message: '[SUCCESS] Scan completed successfully!' },
+                    { delay: 500, message: '[SUMMARY] Vulnerabilities found: 1' },
+                    { delay: 500, message: '[SUMMARY] Database: MySQL' },
+                    { delay: 500, message: '[SUMMARY] Tables extracted: 2' }
+                ];
+
+                for (const step of steps) {
+                    if (!this.isScanning) break;
+                    await this.delay(step.delay);
+                    this.log(step.message);
+                }
+
+                if (this.isScanning) {
+                    this.log('\n=== Scan Summary ===');
+                    this.log('Vulnerable parameters: id');
+                    this.log('Injection type: Boolean-based blind');
+                    this.log('Database: MySQL');
+                    this.log('Risk: High');
+                    this.log('Recommendation: Sanitize user input and use prepared statements');
+                }
+            }
+
+            updateStatus(status) {
+                const indicator = document.getElementById('statusIndicator');
+                indicator.className = 'status-indicator';
+                
+                switch(status) {
+                    case 'ready':
+                        indicator.classList.add('status-ready');
+                        break;
+                    case 'scanning':
+                        indicator.classList.add('status-scanning');
+                        break;
+                    case 'error':
+                        indicator.classList.add('status-error');
+                        break;
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.sqlMapInterface = new SQLMapWebInterface();
+        });
+    </script>
+</body>
+</html>
